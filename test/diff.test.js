@@ -93,6 +93,35 @@ test('payment files are flagged in camelCase and separated names, unrelated name
   for (const name of ['src/RepaymentPlan.java', 'src/paymentless.ts', 'src/UserService.java', 'src/invoicing.py'])
     assert.ok(!billing(name), name)
 })
+test('access file names are found in camelCase, and authors are not', () => {
+  const access = (name) => parsePatch(patch(name))[0].signals.some((s) => s.key === 'access')
+  for (const name of [
+    'src/userAuth.ts',
+    'src/useSession.ts',
+    'pkg/adminPermissions.go',
+    'src/AuthService.java',
+    'src/JWTAuth.kt',
+    'src/auth.ts',
+    'src/user-roles.ts',
+    'src/oauth2Client.js',
+    'lib/authorization.go',
+    'lib/authorizeUser.js',
+    'lib/certificateAuthority.go',
+  ])
+    assert.ok(access(name), name)
+  for (const name of [
+    'src/author.js',
+    'src/authors.ts',
+    'src/AuthorList.tsx',
+    'src/bookAuthor.ts',
+    'src/authorship.md',
+    'src/sessionless.js',
+    'src/accessibility.ts',
+    'src/politician.ts',
+    'src/controller.ts',
+  ])
+    assert.ok(!access(name), name)
+})
 test('HTML and Markdown keep untrusted paths and intent inert and omit source', async () => {
   const p = await review({
     patch: patch('a<img src=x onerror=1>.js', 'const password = "sensitiveFakeValue"'),
